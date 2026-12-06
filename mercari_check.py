@@ -67,7 +67,7 @@ def search(keyword: str) -> list[dict]:
             "price": int(x.get("price") or 0),
             "img": (x.get("thumbnails") or [None])[0],
             "url": f"https://jp.mercari.com/shops/product/{item_id}" if shop else f"https://jp.mercari.com/item/{item_id}",
-            "zen": f"https://zenmarket.jp/en/mercariproduct.aspx?itemCode={item_id}",
+            "zen": f"https://zenmarket.jp/en/product.aspx?shop=mercari&itemCode={item_id}",
             "auction": bool(x.get("auction")),
         })
     return items
