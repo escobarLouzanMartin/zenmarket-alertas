@@ -1,0 +1,26 @@
+name: Mercari alertas
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # GitHub lo corre cada 5 min como mínimo (a veces se atrasa)
+  workflow_dispatch: {}
+
+concurrency:
+  group: mercari
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python mercari_check.py
+        env:
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          INGEST_KEY: ${{ secrets.INGEST_KEY }}
