@@ -1,6 +1,6 @@
 # zenmarket-alertas
 
-Revisa Mercari cada ~5 minutos con GitHub Actions y pasa los resultados al Worker de Cloudflare,
+Revisa Mercari varias veces por día con GitHub Actions (cada corrida programada hace 4 revisiones, una cada 15 minutos) y pasa los resultados al Worker de Cloudflare,
 que filtra las publicaciones, recuerda las ya vistas y avisa por Telegram.
 
 Secrets del repo (Settings → Secrets and variables → Actions):

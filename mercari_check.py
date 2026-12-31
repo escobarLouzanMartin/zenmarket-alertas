@@ -14,6 +14,8 @@ from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 
 WORKER_URL = os.environ["WORKER_URL"].rstrip("/")
 INGEST_KEY = os.environ["INGEST_KEY"]
+CHECKS = int(os.environ.get("CHECKS", "1"))
+WAIT_SECONDS = 15 * 60
 SEARCH_URL = "https://api.mercari.jp/v2/entities:search"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
@@ -73,7 +75,7 @@ def search(keyword: str) -> list[dict]:
     return items
 
 
-def main() -> None:
+def check() -> None:
     hdr = {"x-key": INGEST_KEY}
     keywords = requests.get(f"{WORKER_URL}/mercari-keywords", headers=hdr, timeout=30).json()["keywords"]
     results, errors = {}, {}
@@ -88,7 +90,22 @@ def main() -> None:
     out = requests.post(f"{WORKER_URL}/ingest", headers=hdr, json={"results": results, "errors": errors}, timeout=60)
     print("worker:", out.status_code, out.text[:500])
     if errors and not results:
-        raise SystemExit("Mercari no respondió a ninguna búsqueda")
+        raise RuntimeError("Mercari no respondió a ninguna búsqueda")
+
+
+def main() -> None:
+    failed = 0
+    for n in range(CHECKS):
+        if n:
+            time.sleep(WAIT_SECONDS)
+        print(f"--- revisión {n + 1} de {CHECKS}", flush=True)
+        try:
+            check()
+        except Exception as e:  # noqa: BLE001
+            failed += 1
+            print(f"revisión fallida: {e}", flush=True)
+    if failed == CHECKS:
+        raise SystemExit("Fallaron todas las revisiones")
 
 
 if __name__ == "__main__":
